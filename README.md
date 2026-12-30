@@ -2,7 +2,7 @@
 
 Android-app die een melding geeft zodra de status van de BMX-training bij PMC Cycling Zonhoven verandert. Er hoort ook een widget voor je startscherm bij.
 
-**[Download de laatste versie (.apk)](https://github.com/tclaes/pmc-training/releases/latest/download/pmc-training.apk)**
+**[Download de laatste versie (.apk)](https://github.com/tclaes/pmc-training/raw/main/download/pmc-training.apk)**
 
 Dit is geen officiële app van de club. De status komt van [pmccycling.be/verkeerslicht](https://pmccycling.be/verkeerslicht).
 
@@ -19,6 +19,7 @@ Een nieuwe versie installeer je op dezelfde manier over de oude heen.
 
 Een Supabase-functie leest elke tien minuten de clubsite, vanaf 17:00 tot de laatste training begint. Verandert de status, dan gaat er via Firebase een melding naar elke telefoon.
 
+- `download`: de laatste apk.
 - `app`: de Android-app (Expo).
 - `supabase/functions/check-status`: leest de site, bewaart de status en verstuurt meldingen. De regels staan in `logic.ts`.
 - `supabase/migrations`: de database en het schema van tien minuten.
