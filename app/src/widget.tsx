@@ -7,19 +7,38 @@ import { widgetText, type WidgetText } from './widgetText';
 export const WIDGET = 'Status';
 const REFRESH_TASK = 'refresh-widget';
 
-function StatusWidget({ t, height }: { t: WidgetText; height: number }) {
-  // A one-row widget only has room for the status and today's training.
-  const roomy = height >= 100;
+const LIT = ['#E53935', '#FFB300', '#2DB24A'] as const;
+const UNLIT = ['#3A4643', '#4B5A3C', '#2A5F45'] as const;
+const INK = '#212529';
+
+function Lights({ lamp, row, size, pad }: { lamp: WidgetText['lamp']; row: boolean; size: number; pad: number }) {
+  return (
+    <FlexWidget style={{ flexDirection: row ? 'row' : 'column', flexGap: 6, padding: pad, borderRadius: size / 2 + pad, backgroundColor: '#004F4A' }}>
+      {LIT.map((lit, i) => <FlexWidget key={lit} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: i === lamp ? lit : UNLIT[i] }} />)}
+    </FlexWidget>
+  );
+}
+
+/** Follows the traffic light card on the club site. */
+function StatusWidget({ t, width, height }: { t: WidgetText; width: number; height: number }) {
+  // One row high only has room for the status and today's training. Two columns wide only fits short lines.
+  const tall = height >= 110;
+  const wide = width >= 260;
+  const roomy = width >= 305;
   return (
     <FlexWidget
       clickAction="OPEN_APP"
-      accessibilityLabel={`PMC Training. ${t.title}. ${t.today}. ${t.checked}`}
-      style={{ height: 'match_parent', width: 'match_parent', backgroundColor: t.bg, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, justifyContent: 'center' }}
+      accessibilityLabel={`BMX-training. ${t.title}. ${t.today}. ${t.checked}`}
+      style={{ height: 'match_parent', width: 'match_parent', flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 24, paddingHorizontal: tall && wide ? 18 : 12 }}
     >
-      {roomy && <TextWidget text="PMC Training · BMX" maxLines={1} truncate="END" style={{ fontSize: 13, color: '#FFFFFF' }} />}
-      <TextWidget text={t.title} maxLines={1} truncate="END" style={{ fontSize: roomy ? 22 : 18, fontWeight: 'bold', color: '#FFFFFF' }} />
-      {!!t.today && <TextWidget text={t.today} maxLines={1} truncate="END" style={{ fontSize: 14, color: '#FFFFFF' }} />}
-      {roomy && <TextWidget text={t.checked} maxLines={2} truncate="END" style={{ fontSize: 12, color: '#FFFFFF', marginTop: 4 }} />}
+      {(tall || wide) && <Lights lamp={t.lamp} row={!tall} size={tall ? (wide ? 34 : 24) : roomy ? 20 : 16} pad={tall ? 9 : 8} />}
+      {!tall && !wide && t.lamp !== null && <FlexWidget style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: LIT[t.lamp] }} />}
+      <FlexWidget style={{ flex: 1, marginLeft: (tall && wide) || roomy ? 16 : 10 }}>
+        {tall && wide && <TextWidget text="BMX TRAINING" maxLines={1} style={{ fontFamily: 'Inter_600SemiBold', fontSize: 12, letterSpacing: 0.7, color: '#5B6270' }} />}
+        <TextWidget text={t.title} maxLines={tall ? 2 : 1} truncate="END" style={{ fontFamily: 'Inter_700Bold', fontSize: tall && roomy ? 22 : tall && wide ? 19 : 17, letterSpacing: -0.4, color: t.text }} />
+        {!!t.today && <TextWidget text={t.today} maxLines={height >= 70 ? 2 : 1} truncate="END" style={{ fontFamily: 'Inter_500Medium', fontSize: tall && wide ? 14 : roomy ? 13 : 12, color: INK, marginTop: tall ? 4 : 0 }} />}
+        {tall && <TextWidget text={t.checked} maxLines={2} truncate="END" style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: '#5B6270', marginTop: 3 }} />}
+      </FlexWidget>
     </FlexWidget>
   );
 }
@@ -33,7 +52,7 @@ async function fetchText(): Promise<WidgetText> {
   }
 }
 
-const draw = (t: WidgetText) => (info: WidgetInfo) => <StatusWidget t={t} height={info.height} />;
+const draw = (t: WidgetText) => (info: WidgetInfo) => <StatusWidget t={t} width={info.width} height={info.height} />;
 
 /** Redraws every placed widget from what the app just loaded. */
 export async function redrawWidget(offline = false) {

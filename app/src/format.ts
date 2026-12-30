@@ -9,4 +9,4 @@ export const clock = (iso: string) => time.format(new Date(iso));
 export const sameDay = (a: string | Date, b: string | Date) => key.format(new Date(a)) === key.format(new Date(b));
 export const moment = (iso: string) => (sameDay(iso, new Date()) ? `vandaag om ${clock(iso)}` : `${day.format(new Date(iso))} om ${clock(iso)}`);
 const short = f({ weekday: 'short', day: 'numeric', month: 'short' });
-export const shortMoment = (iso: string, now: Date) => (sameDay(iso, now) ? `vandaag ${clock(iso)}` : `${short.format(new Date(iso))} ${clock(iso)}`);
+export const shortMoment = (iso: string, now: Date) => (sameDay(iso, now) ? `om ${clock(iso)}` : `${short.format(new Date(iso))} ${clock(iso)}`);
